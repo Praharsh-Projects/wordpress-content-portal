@@ -130,6 +130,24 @@
   margin: 0;
 }
 
+.content-portal__form {
+  border-top: 1px solid var(--portal-border);
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+}
+
+.content-portal__form h3 {
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  margin: 0 0 1rem;
+}
+
+.content-portal__form iframe {
+  border: 1px solid var(--portal-border);
+  border-radius: 0.75rem;
+  min-height: 34rem;
+  width: 100%;
+}
+
 @media (max-width: 42rem) {
   .content-portal__filters {
     grid-template-columns: 1fr;

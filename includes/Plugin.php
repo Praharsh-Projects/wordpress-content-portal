@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ContentPortal;
 
+use ContentPortal\Domain\MarketingConfig;
 use ContentPortal\Domain\SchemaBuilder;
 use ContentPortal\Rest\ResourceController;
 use ContentPortal\Shortcode\PortalShortcode;
@@ -19,6 +20,7 @@ final class Plugin
         add_action('init', [self::class, 'registerContentType']);
         add_action('rest_api_init', [ResourceController::class, 'registerRoutes']);
         add_action('wp_enqueue_scripts', [self::class, 'enqueueAssets']);
+        add_action('wp_head', [self::class, 'printTrackingBootstrap'], 1);
         add_action('wp_head', [self::class, 'printStructuredData']);
         add_filter('script_loader_tag', [self::class, 'markClientAsModule'], 10, 3);
         add_shortcode('content_portal', [PortalShortcode::class, 'render']);
@@ -100,6 +102,38 @@ final class Plugin
         printf(
             '<script type="application/ld+json">%s</script>',
             wp_json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+        );
+    }
+
+    public static function printTrackingBootstrap(): void
+    {
+        if (!self::pageContainsPortal()) {
+            return;
+        }
+
+        $configuredId = defined('CONTENT_PORTAL_GTM_ID')
+            ? (string) constant('CONTENT_PORTAL_GTM_ID')
+            : '';
+        $gtmId = MarketingConfig::gtmId(
+            (string) apply_filters('content_portal_gtm_id', $configuredId)
+        );
+
+        if ($gtmId === '') {
+            return;
+        }
+
+        $encodedId = wp_json_encode($gtmId);
+        $scriptUrl = esc_url(
+            'https://www.googletagmanager.com/gtm.js?id=' . rawurlencode($gtmId)
+        );
+
+        printf(
+            '<script>window.dataLayer=window.dataLayer||[];window.dataLayer.push({' .
+            "'gtm.start':Date.now(),event:'gtm.js'});" .
+            'var s=document.createElement(\'script\');s.async=true;s.src=\'%s\';' .
+            'document.head.appendChild(s);window.contentPortalGtmId=%s;</script>',
+            $scriptUrl,
+            $encodedId
         );
     }
 

@@ -1,11 +1,11 @@
 {
   "name": "wordpress-content-portal",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "WordPress plugin with a REST-backed, responsive content portal.",
   "scripts": {
-    "check:js": "node --check assets/query.js && node --check assets/portal.js",
+    "check:js": "node --check assets/query.js && node --check assets/tracking.js && node --check assets/portal.js",
     "lint:php": "find . -type f -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l",
     "test:php": "php tests/php/run.php",
     "test": "node --test tests/js/*.test.mjs",
