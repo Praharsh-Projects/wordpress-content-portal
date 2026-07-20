@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/includes/Domain/ResourceFilter.php';
 require_once dirname(__DIR__, 2) . '/includes/Domain/SchemaBuilder.php';
+require_once dirname(__DIR__, 2) . '/includes/Domain/MarketingConfig.php';
 
 final class TestHarness
 {

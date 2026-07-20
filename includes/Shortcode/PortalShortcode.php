@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ContentPortal\Shortcode;
 
+use ContentPortal\Domain\MarketingConfig;
 use ContentPortal\Plugin;
 
 final class PortalShortcode
@@ -16,7 +17,10 @@ final class PortalShortcode
         $attributes = shortcode_atts([
             'heading' => 'Resource library',
             'per_page' => '9',
+            'form_url' => '',
+            'form_title' => 'Request more information',
         ], $attributes, 'content_portal');
+        $formUrl = MarketingConfig::formEmbedUrl((string) $attributes['form_url']);
         $topics = get_terms([
             'taxonomy' => Plugin::TAXONOMY,
             'hide_empty' => false,
@@ -32,6 +36,7 @@ final class PortalShortcode
             data-content-portal
             data-endpoint="<?php echo esc_url(rest_url('content-portal/v1/resources')); ?>"
             data-per-page="<?php echo esc_attr($attributes['per_page']); ?>"
+            data-component-id="content_portal"
             aria-labelledby="content-portal-heading"
         >
             <div class="content-portal__heading">
@@ -58,6 +63,17 @@ final class PortalShortcode
             </form>
             <p class="content-portal__status" data-portal-status role="status" aria-live="polite">Loading resources.</p>
             <ul class="content-portal__grid" data-portal-results aria-live="polite"></ul>
+            <?php if ($formUrl !== '') : ?>
+                <div class="content-portal__form" data-portal-form-embed>
+                    <h3><?php echo esc_html($attributes['form_title']); ?></h3>
+                    <iframe
+                        src="<?php echo esc_url($formUrl); ?>"
+                        title="<?php echo esc_attr($attributes['form_title']); ?>"
+                        loading="lazy"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                    ></iframe>
+                </div>
+            <?php endif; ?>
         </section>
         <?php
 
